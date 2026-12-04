@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dao.OrderItemDao">
+    <!-- 表：order_item(id, order_id, goods_id, num, price) -->
+    <!-- 查询所有明细（联表订单、商品） -->
+    <select id="selectAllOrderItem" resultType="map" >
+      select oi.id, o.id as oid, g.name, g.price, oi.num
+      from orders o, order_item oi, goods g
+      where oi.order_id = o.id
+      and oi.goods_id = g.id
+    </select>
+    <!-- 添加 -->
+    <insert id="addOrderItem" parameterType="pojo.OrderItem">
+      insert into order_item(order_id,goods_id,num,price) values(#{oid},#{gid},#{num},#{price})
+    </insert>
+    <!-- 修改 -->
+    <update id="updateOrderItem" parameterType="pojo.OrderItem">
+      update order_item set order_id = #{oid},goods_id = #{gid},num = #{num},price = #{price} where id = #{id}
+    </update>
+    <!-- 删除 -->
+    <delete id="deleteOrderItem" parameterType="Integer">
+      delete from order_item where id = #{id}
+    </delete>
+    <!-- 根据订单id，查询该订单下所有明细 -->
+    <select id="selectOrderItemByOrder" resultType="map" parameterType="Integer">
+      select DISTINCT oi.id, o.id as oid, g.name, g.price, oi.num
+      from orders o, order_item oi, goods g
+      where oi.order_id = o.id
+      and oi.goods_id = g.id
+      and oi.order_id = #{oid}
+    </select>
+    <!-- 多对多 resultMap：根据订单id查询订单里所有商品 -->
+    <resultMap type="pojo.Order" id="allGoodsByOrder">
+        <id property="id" column="id"/>
+        <collection property="goodsList" ofType="pojo.Goods">
+            <id property="id" column="goods_id"/>
+            <result property="name" column="name"/>
+            <result property="price" column="price"/>
+            <result property="count" column="count"/>
+        </collection>
+    </resultMap>
+    <select id="selectGoodsByOrder" resultMap="allGoodsByOrder" parameterType="Integer">
+      select o.id, g.id as goods_id, g.name, g.price, g.count
+      from orders o, order_item oi, goods g
+      where oi.order_id = o.id
+      and oi.goods_id = g.id
+      and o.id = #{oid}
+    </select>
+</mapper>

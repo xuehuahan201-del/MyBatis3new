@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dao.GoodsDao">
+    <!-- 查询所有 -->
+    <select id="selectAllGoods" resultType="pojo.Goods">
+		select * from goods
+</select>
+    <!-- 添加-->
+    <insert id="addGoods" parameterType="pojo.Goods">
+		insert into goods (name,price,count) values(#{name},#{price},#{count})
+</insert>
+    <!-- 修改 -->
+    <update id="updateGoods" parameterType="pojo.Goods">
+		update goods set name = #{name},price = #{price},count = #{count} where id = #{id}
+</update>
+    <!-- 删除 -->
+    <delete id="deleteGoods" parameterType="Integer">
+		delete from goods where id = #{id}
+</delete>
+    <!-- 查询一个 -->
+    <select id="selectGoodsById" parameterType="Integer" resultType="pojo.Goods">
+		select * from goods where id = #{id}
+</select>
+</mapper>

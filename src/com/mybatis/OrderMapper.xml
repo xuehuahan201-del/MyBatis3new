@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dao.OrderDao">
+    <!-- 表：orders(id, user_id, total_price, create_time) -->
+    <!-- 所有订单（联表用户、明细、商品）：一单一行，多个商品聚合成一列 -->
+    <!-- 列别名必须与 orderList.jsp 中的 ${vo.xxx} 保持一致 -->
+    <select id="selectAllOrder" resultType="map" >
+      select o.id          as orderId,
+             u.username    as username,
+             o.create_time as createTime,
+             group_concat(concat(g.name, '×', oi.num) separator '，') as goodsDetail,
+             o.total_price as totalPrice
+      from orders o
+      join user u             on u.id = o.user_id
+      left join order_item oi on oi.order_id = o.id
+      left join goods g       on g.id = oi.goods_id
+      group by o.id, u.username, o.create_time, o.total_price
+      order by o.id desc
+    </select>
+    <!-- 添加：回填自增主键，插入后 order.getId() 才有值，供写入订单明细使用 -->
+    <insert id="addOrder" parameterType="pojo.Order" useGeneratedKeys="true" keyProperty="id">
+      insert into orders(user_id,create_time,total_price) values(#{uid},#{ordertime},#{total})
+    </insert>
+    <!-- 修改 -->
+    <update id="updateOrder" parameterType="pojo.Order">
+      update orders set user_id = #{uid},create_time = #{ordertime},total_price = #{total} where id = #{id}
+    </update>
+    <!-- 删除 -->
+    <delete id="deleteOrder" parameterType="Integer">
+      delete from orders where id = #{id}
+    </delete>
+    <!-- 根据用户id查询该用户所有订单（列别名同上，共用 orderList.jsp） -->
+    <select id="selectOrderByUser" resultType="map" parameterType="Integer">
+      select o.id          as orderId,
+             u.username    as username,
+             o.create_time as createTime,
+             group_concat(concat(g.name, '×', oi.num) separator '，') as goodsDetail,
+             o.total_price as totalPrice
+      from orders o
+      join user u             on u.id = o.user_id
+      left join order_item oi on oi.order_id = o.id
+      left join goods g       on g.id = oi.goods_id
+      where o.user_id = #{uid}
+      group by o.id, u.username, o.create_time, o.total_price
+      order by o.id desc
+    </select>
+</mapper>
